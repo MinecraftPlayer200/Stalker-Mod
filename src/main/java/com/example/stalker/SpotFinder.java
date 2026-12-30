@@ -27,7 +27,8 @@ public final class SpotFinder {
         List<Spot> found = new ArrayList<>();
         for (BlockPos p : BlockPos.betweenClosed(center.offset(-16, -3, -16), center.offset(16, 5, 16))) {
             double dist = Math.sqrt(p.distSqr(center));
-            if (dist < 5 || dist > 18 || !level.isLoaded(p)) continue;
+            double min = type == SpotType.WINDOW ? 2 : 5;
+            if (dist < min || dist > 18 || !level.isLoaded(p)) continue;
             Spot s = check(level, player, p.immutable(), type);
             // never appear in plain view, except far away in the open
             if (s != null && (type == SpotType.OPEN || type == SpotType.WINDOW
@@ -46,7 +47,8 @@ public final class SpotFinder {
                 if (!state.is(Tags.Blocks.GLASS) && !state.is(Tags.Blocks.GLASS_PANES)) return null;
                 Direction far = farSide(p, player);
                 BlockPos feet = p.relative(far).below();
-                if (!stands(level, feet, 1.95)) return null;
+                // no ground needed: its feet are hidden below the window
+                if (!level.noCollision(box(feet, 1.95))) return null;
                 if (!Sight.clear(level, player.getEyePosition(), Vec3.atCenterOf(p))) return null;
                 return spot(type, feet, p, far.getOpposite().toYRot());
             }

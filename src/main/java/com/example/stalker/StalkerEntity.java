@@ -88,7 +88,7 @@ public class StalkerEntity extends Mob implements GeoEntity {
         if (watched) {
             watchedTicks++;
             // too close, or stared at too long: it slips away
-            if (distanceTo(player) < 4 || watchedTicks > (spot() == SpotType.OPEN ? 80 : 30)) discard();
+            if (distanceTo(player) < (spot() == SpotType.WINDOW ? 1.5 : 4) || watchedTicks > (spot() == SpotType.OPEN || spot() == SpotType.WINDOW ? 80 : 30)) discard();
             return;
         }
         hiddenTicks++;
